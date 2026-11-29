@@ -6,6 +6,7 @@ import "./console-home.css";
 import { ControllerBadge } from "./ControllerProfile";
 
 export default function ConsoleHome({
+  platform = "WINDOWS",
   games,
   allGames,
   apps,
@@ -17,6 +18,7 @@ export default function ConsoleHome({
   onLibrary,
   busy,
 }: {
+  platform?: "WINDOWS" | "CHROME";
   games: Entry[];
   allGames?: Entry[];
   theme?: Theme;
@@ -80,7 +82,9 @@ export default function ConsoleHome({
                 {
                   (
                     {
-                      recent: games.some(g=>g.lastPlayed) ? "Recent" : "Your games",
+                      recent: games.some((g) => g.lastPlayed || g.lastOpened)
+                        ? "Recent"
+                        : "Your games",
                       favorites: "Favorites",
                       all: "All games",
                     } as Record<string, string>
@@ -141,7 +145,9 @@ export default function ConsoleHome({
             <h2>{current.name}</h2>
             <p>
               {current.description ||
-                "Your next session starts here. Launch straight from your installed library."}
+                (platform === "CHROME"
+                  ? "Launch your imported ROM or open this web game in Chrome."
+                  : "Your next session starts here. Launch straight from your installed library.")}
             </p>
           </div>
           <div className="console-actions">
@@ -160,15 +166,23 @@ export default function ConsoleHome({
           </div>
           <div className="console-selection-meta">
             <span>
-              {current.lastPlayed ? "LAST SESSION" : "LIBRARY STATUS"}
+              {current.lastPlayed
+                ? "LAST SESSION"
+                : current.lastOpened
+                  ? "LAST OPENED"
+                  : "LIBRARY STATUS"}
               <strong>
-                {current.lastPlayed
-                  ? new Date(current.lastPlayed).toLocaleDateString()
-                  : "INSTALLED LOCALLY"}
+                {current.lastPlayed || current.lastOpened
+                  ? new Date(
+                      current.lastPlayed || current.lastOpened!,
+                    ).toLocaleDateString()
+                  : platform === "CHROME"
+                    ? "IN YOUR LIBRARY"
+                    : "INSTALLED LOCALLY"}
               </strong>
             </span>
             <span>
-              PLATFORM<strong>WINDOWS</strong>
+              PLATFORM<strong>{platform}</strong>
             </span>
           </div>
         </section>
@@ -177,11 +191,19 @@ export default function ConsoleHome({
           <div>
             <span className="console-source">Library</span>
             <h2>Your games, ready to play.</h2>
-            <p>Connect installed Steam, Epic and Windows games.</p>
+            <p>
+              {platform === "CHROME"
+                ? "Add web games or import a local ROM to get started."
+                : "Connect installed Steam, Epic and Windows games."}
+            </p>
           </div>
           <button className="console-play" disabled={busy} onClick={onDiscover}>
             <FolderOpen size={23} />
-            {busy ? "Connecting…" : "Find installed games"}
+            {busy
+              ? "Connecting…"
+              : platform === "CHROME"
+                ? "Add web game"
+                : "Find installed games"}
           </button>
         </section>
       )}
@@ -229,7 +251,9 @@ export default function ConsoleHome({
           ))}
           <button onClick={onDiscover} disabled={busy}>
             <Plus size={26} />
-            <span>Connect apps</span>
+            <span>
+              {platform === "CHROME" ? "Add web game" : "Connect apps"}
+            </span>
           </button>
         </div>
       </section>

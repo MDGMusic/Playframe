@@ -1,0 +1,562 @@
+.chrome-app {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 95% 8%, #27355d55, transparent 55%),
+    var(--background, #0a0f1d);
+  color: var(--text, #eff6ff);
+  font-size: 16px;
+  isolation: isolate;
+}
+.chrome-app .topbar {
+  position: sticky;
+  top: 0;
+  background: #0a1123ed;
+  backdrop-filter: blur(20px);
+  z-index: 20;
+  padding-inline: 4%;
+  min-height: 78px;
+}
+.chrome-app .topbar nav button {
+  min-height: 46px;
+}
+.chrome-device-label {
+  color: #99bce2;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.chrome-content {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 74px;
+  min-height: calc(100vh - 130px);
+}
+.chrome-wallpaper {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+  pointer-events: none;
+}
+.chrome-app .console-home {
+  padding-top: 26px;
+}
+.chrome-app .console-eyebrow {
+  font-size: 12px;
+}
+.chrome-app .console-selection-meta strong {
+  font-size: 14px;
+}
+.chrome-app .console-platform {
+  font-size: 12px;
+}
+.chrome-app .console-selection {
+  gap: 20px;
+}
+.chrome-app button,
+.chrome-app .button,
+.chrome-app a.button {
+  min-height: 44px;
+}
+.chrome-app .console-app-row button {
+  min-height: 76px;
+}
+.chrome-get-started {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: 0 4% 36px;
+  padding: 24px;
+  border-left: 3px solid var(--accent);
+  background: linear-gradient(100deg, #163658, #131c34);
+}
+.chrome-get-started > div {
+  flex: 1;
+  min-width: 230px;
+}
+.chrome-get-started h2 {
+  font-size: 24px;
+  margin: 0 0 8px;
+}
+.chrome-get-started p {
+  margin: 0;
+  line-height: 1.6;
+  color: #b2c8e1;
+}
+.chrome-library,
+.chrome-settings {
+  padding: 30px 4% 50px;
+}
+.chrome-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.chrome-app h1 {
+  font-size: clamp(30px, 3vw, 44px);
+  letter-spacing: -0.02em;
+}
+.chrome-app h1 small {
+  font-size: 14px;
+  color: #a3c6df;
+  margin-left: 8px;
+}
+.chrome-app .eyebrow {
+  font-size: 12px;
+  color: #a5c6e7;
+}
+.chrome-section-heading h1 {
+  margin: 6px 0;
+}
+.chrome-library-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid #365175;
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+}
+.chrome-library-tools > label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 220px;
+  max-width: 330px;
+}
+.chrome-library-tools input {
+  background: #0c1b30;
+  border: 1px solid #345477;
+  min-height: 44px;
+  padding: 10px;
+  color: #edf6ff;
+  width: 100%;
+  font: inherit;
+}
+.chrome-library-tools > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.chrome-library-tools button,
+.chrome-genres button {
+  padding: 10px 14px;
+  background: #122640;
+  border: 1px solid #345477;
+  color: #b9cee8;
+  font: inherit;
+}
+.chrome-library-tools button[aria-pressed="true"],
+.chrome-genres button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #1e3e5f;
+}
+.chrome-shelf {
+  margin: 0 0 34px;
+}
+.chrome-shelf > h2 {
+  font-size: 23px;
+  border-left: 3px solid var(--accent);
+  padding-left: 14px;
+  margin: 24px 0 18px;
+}
+.chrome-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 22px;
+}
+.chrome-game-card {
+  max-width: 340px;
+  min-width: 0;
+  background: linear-gradient(145deg, #172a46, #0d1426);
+  border: 1px solid #2b4568;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  padding: 0 0 12px;
+}
+.chrome-cover {
+  width: 100%;
+  aspect-ratio: 3/4;
+  display: block;
+  background: #0c192d;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: #e7f5ff;
+}
+.chrome-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chrome-cover-fallback {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  background: linear-gradient(155deg, #244a6a, #1b2041 55%, #0d1425);
+}
+.chrome-cover-fallback svg {
+  color: var(--accent);
+  filter: drop-shadow(0 0 18px #38baff66);
+}
+.chrome-cover-fallback strong {
+  font:
+    600 25px/1.2 Rajdhani,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.chrome-cover-fallback small {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: #a4c6e9;
+}
+.chrome-game-card h3 {
+  font-size: 18px;
+  margin: 14px 14px 5px;
+  overflow-wrap: anywhere;
+}
+.chrome-game-card p {
+  font-size: 13px;
+  color: #acc3dd;
+  margin: 0 14px 12px;
+}
+.chrome-card-actions {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px;
+}
+.chrome-card-actions > button {
+  background: #142b47;
+  border: 1px solid #345879;
+  color: #e9f6ff;
+  padding: 9px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+}
+.chrome-card-actions > .chrome-primary {
+  flex: 1;
+  background: linear-gradient(110deg, #245b91, #4a4e9d);
+  border-color: #6c9bd4;
+  font-weight: 600;
+}
+.chrome-panel {
+  border: 1px solid #2c4767;
+  border-top: 2px solid var(--accent);
+  padding: 24px;
+  margin: 22px 0;
+  background: linear-gradient(120deg, #10253de8, #10172ae8);
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+.chrome-settings {
+  max-width: 1060px;
+  margin-inline: auto;
+}
+.chrome-panel h2 {
+  font-size: 24px;
+  margin: 0 0 16px;
+}
+.chrome-panel p,
+.chrome-note {
+  font-size: 15px;
+  color: #b8cde7;
+  line-height: 1.7;
+}
+.chrome-panel .toggle-row strong {
+  font-size: 15px;
+}
+.chrome-panel .range-field {
+  max-width: 470px;
+  margin-block: 24px;
+}
+.chrome-colors {
+  display: flex;
+  gap: 14px;
+  margin: 20px 0;
+}
+.chrome-colors button {
+  width: 46px;
+  border: 3px solid transparent;
+  clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+}
+.chrome-colors button[aria-pressed="true"] {
+  border-color: white;
+}
+.chrome-file-button {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 12px 16px;
+  background: #163655;
+  border: 1px solid #4c7ba3;
+  color: #f0f7ff;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.chrome-file-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+.chrome-file-button:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.chrome-editor {
+  padding: 0 2px;
+}
+.chrome-editor .field {
+  margin-bottom: 20px;
+}
+.chrome-editor input,
+.chrome-editor select,
+.chrome-editor textarea {
+  font-size: 16px;
+  min-height: 44px;
+}
+.chrome-editor .field > span {
+  font-size: 14px;
+}
+.chrome-editor textarea {
+  min-height: 90px;
+}
+.chrome-cover-preview {
+  display: block;
+  max-height: 160px;
+  max-width: 100%;
+  margin-block: 15px;
+}
+.chrome-genres {
+  border: 0;
+  padding: 0;
+  margin: 22px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.chrome-genres legend {
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.chrome-rom-list {
+  max-height: 220px;
+  overflow: auto;
+  margin: 16px 0;
+}
+.chrome-rom-list > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #2f496a;
+  padding: 14px 0;
+}
+.chrome-rom-list span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.chrome-rom-list small {
+  display: block;
+  color: #9fbbd7;
+  margin-top: 5px;
+  font-size: 13px;
+}
+.chrome-rom-list strong {
+  font-size: 13px;
+  color: var(--accent);
+}
+.chrome-app .modal {
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+.chrome-app .modal-actions {
+  position: sticky;
+  bottom: -1px;
+  background: #101a2e;
+  padding: 16px 0;
+  margin-top: 16px;
+}
+.chrome-empty {
+  padding: 50px 20px;
+  text-align: center;
+  color: #b9d0eb;
+}
+.chrome-empty h2 {
+  color: #f0f7ff;
+  font-size: 25px;
+}
+.chrome-empty svg {
+  color: var(--accent);
+}
+.chrome-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 18px 4%;
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  background: #0a1123ee;
+  border-top: 1px solid #2a4162;
+  z-index: 10;
+  font-size: 13px;
+  color: #9bbada;
+  letter-spacing: 0.08em;
+}
+.chrome-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 75px;
+  max-width: min(600px, calc(100vw - 32px));
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 18px;
+  background: #183d5b;
+  border: 1px solid #52bee9;
+  z-index: 120;
+  color: #f0faff;
+  font-size: 15px;
+  box-shadow: 0 15px 50px #0008;
+}
+.chrome-toast button {
+  background: none;
+  border: 0;
+  color: white;
+}
+.chrome-reduced-motion * {
+  animation: none !important;
+  transition: none !important;
+}
+@media (max-width: 850px) {
+  .chrome-app .topbar {
+    padding-inline: 16px;
+    gap: 8px;
+  }
+  .chrome-app .topbar nav {
+    gap: 8px;
+  }
+  .chrome-app .topbar nav button {
+    font-size: 15px;
+    padding-inline: 12px;
+  }
+  .chrome-app .header-tools {
+    gap: 8px;
+  }
+  .chrome-device-label {
+    display: none;
+  }
+  .chrome-app .console-games {
+    gap: 14px;
+  }
+  .chrome-app .console-game {
+    width: 220px;
+    min-width: 220px;
+  }
+  .chrome-app .console-selection {
+    flex-wrap: wrap;
+  }
+  .chrome-app .console-selection h2 {
+    font-size: 30px;
+  }
+  .chrome-app .console-selection-meta {
+    display: none;
+  }
+  .chrome-app .console-actions {
+    flex-wrap: wrap;
+  }
+  .chrome-card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 14px;
+  }
+  .chrome-panel {
+    padding: 20px;
+  }
+  .chrome-get-started {
+    padding: 20px;
+  }
+  .chrome-app .button {
+    font-size: 14px;
+  }
+  .chrome-app .modal-heading h2 {
+    font-size: 25px;
+  }
+  .chrome-footer {
+    font-size: 12px;
+  }
+  .chrome-app .console-heading h1 {
+    font-size: 28px;
+  }
+}
+@media (max-width: 480px) {
+  .chrome-app .topbar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding-block: 8px;
+  }
+  .chrome-app .topbar nav button {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .chrome-app .header-tools .button:not(.icon-button) {
+    padding: 8px 10px;
+  }
+  .chrome-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .chrome-game-card h3 {
+    font-size: 16px;
+  }
+  .chrome-cover-fallback {
+    padding: 12px;
+  }
+  .chrome-cover-fallback strong {
+    font-size: 20px;
+  }
+  .chrome-card-actions {
+    padding-inline: 8px;
+  }
+  .chrome-card-actions button {
+    font-size: 14px;
+    padding: 7px;
+  }
+  .chrome-section-heading h1 {
+    font-size: 30px;
+  }
+  .chrome-library {
+    padding: 24px 16px;
+  }
+  .chrome-settings {
+    padding-inline: 16px;
+  }
+  .chrome-app .console-home {
+    padding-inline: 16px;
+  }
+  .chrome-get-started {
+    margin-inline: 16px;
+  }
+  .chrome-app .modal-scrim {
+    padding: 10px;
+  }
+  .chrome-app .modal {
+    width: 100%;
+    padding: 20px;
+  }
+  .chrome-app .console-source {
+    font-size: 12px;
+  }
+}

@@ -1,4 +1,5 @@
 import React from "react";
+import { isChromeApp } from "./platform";
 import { invoke } from "@tauri-apps/api/core";
 import { isDesktop } from "./bridge";
 import Maintenance from "./Maintenance";
@@ -15,11 +16,28 @@ window.addEventListener("unhandledrejection", (event) =>
   report(String(event.reason?.stack || event.reason)),
 );
 import { createRoot } from "react-dom/client";
-const App = React.lazy(() => import("./App"));
+const App = React.lazy(() =>
+  isChromeApp ? import("./ChromeApp") : import("./App"),
+);
 const QuickOverlay = React.lazy(() => import("./QuickOverlay"));
 const BuiltinPlayer = React.lazy(() => import("./BuiltinPlayer"));
 const PerformanceHUD = React.lazy(() => import("./PerformanceHUD"));
 import "./styles.css";
+if (isChromeApp && "serviceWorker" in navigator) {
+  window.addEventListener(
+    "load",
+    () =>
+      void navigator.serviceWorker
+        .register(
+          new URL("sw.js", new URL(import.meta.env.BASE_URL, location.origin))
+            .href,
+          { updateViaCache: "none" },
+        )
+        .catch((error) =>
+          console.warn("Offline setup could not finish", error),
+        ),
+  );
+}
 
 if (new URLSearchParams(location.search).has("hud"))
   document.documentElement.classList.add("hud-document");
@@ -60,6 +78,7 @@ class ErrorBoundary extends React.Component<
             Close Quick Access
           </button>
         ) : (
+          !isChromeApp &&
           !new URLSearchParams(location.search).has("player") && (
             <Maintenance onRestored={() => location.reload()} />
           )

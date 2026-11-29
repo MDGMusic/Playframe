@@ -6,7 +6,7 @@ import os
 root = Path(__file__).resolve().parents[1]
 destination = root / "release" / "Playframe-source.zip"
 destination.parent.mkdir(exist_ok=True)
-excluded={'node_modules','target','release','dist','.git','results','report','__pycache__','screenshots','packs','playframe-web','mobile-ios','community-layouts'}
+excluded={'node_modules','target','release','dist','.git','results','report','__pycache__','screenshots','packs','playframe-web','mobile-ios','community-layouts','chromeos-site','dist-chrome','chrome-results','chrome-report'}
 files=[]
 for directory,dirs,names in os.walk(root):
     dirs[:]=[d for d in dirs if d not in excluded]

@@ -17,3 +17,9 @@ third_party/emulation-sources/*.tar.gz
 third_party/presentmon/PresentMon.exe
 public/emulator/data/cores/unpacked/**/*.wasm
 public/emulator/data/cores/packs/
+
+# ChromeOS deployment and generated app
+dist-chrome/
+chromeos-site/
+tests/chrome-results/
+tests/chrome-report/

@@ -27,6 +27,8 @@ export interface Entry {
   romLaunchMode?: "system" | "emulator" | "builtin";
   builtinCore?: string;
   biosPath?: string;
+  webRomId?: string;
+  webBiosId?: string;
   corePath?: string;
   cover?: string;
   hero?: string;
@@ -38,6 +40,7 @@ export interface Entry {
   favorite: boolean;
   addedAt: number;
   lastPlayed?: number;
+  lastOpened?: number;
   playtime: number;
   demo?: boolean;
 }

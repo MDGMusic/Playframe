@@ -13,7 +13,10 @@
     "test:native": "node scripts/desktop.mjs test",
     "test:native-ui": "node scripts/test-native-smoke.mjs",
     "test": "vitest run",
-    "test:ui": "playwright test"
+    "test:ui": "playwright test",
+    "dev:chrome": "vite --mode chrome --host 127.0.0.1 --port 1430 --strictPort",
+    "build:chrome": "tsc -b && vite build --mode chrome --outDir dist-chrome",
+    "test:chrome": "playwright test --config playwright.chrome.config.ts"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.10.0",

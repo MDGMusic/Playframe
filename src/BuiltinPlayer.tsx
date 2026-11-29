@@ -1,3 +1,12 @@
+import { isChromeApp, publicPath } from "./platform";
+import {
+  webPlayerConfig,
+  putWebSave,
+  getWebSave,
+  startWebSession,
+  checkpointWebSession,
+  downloadWebFile,
+} from "./webStorage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -12,10 +21,12 @@ import {
   Keyboard,
   X,
   LoaderCircle,
+  Maximize,
 } from "lucide-react";
 import { isDesktop, artUrl } from "./bridge";
 import "./gaming.css";
 import "./emulation-ui.css";
+import "./chrome-app.css";
 type Config = {
   id: string;
   name: string;
@@ -49,6 +60,10 @@ export default function BuiltinPlayer() {
     [help, setHelp] = useState(false),
     [hasSave, setHasSave] = useState(false),
     [hasAuto, setHasAuto] = useState(false);
+  const webSession = useRef<ReturnType<typeof startWebSession> | null>(null);
+  const [touchControls, setTouchControls] = useState(
+    isChromeApp && navigator.maxTouchPoints > 0,
+  );
   const frame = useRef<HTMLIFrameElement>(null),
     nonce = useRef(crypto.randomUUID()),
     pending = useRef<{
@@ -88,6 +103,7 @@ export default function BuiltinPlayer() {
       try {
         let c: Config;
         if (isDesktop) c = await invoke<Config>("builtin_prepare", { id });
+        else if (isChromeApp) c = await webPlayerConfig(id);
         else {
           const p = new URLSearchParams(location.search),
             url = new URL(p.get("rom") || "", location.href);
@@ -109,6 +125,9 @@ export default function BuiltinPlayer() {
           setHasSave(c.hasSave);
           setHasAuto(!!c.hasAuto);
           setPhase("Loading player");
+        } else if (isChromeApp) {
+          if (c.romUrl) URL.revokeObjectURL(c.romUrl);
+          if (c.biosPath) URL.revokeObjectURL(c.biosPath);
         }
       } catch (e) {
         if (!disposed) setError(String(e));
@@ -129,6 +148,13 @@ export default function BuiltinPlayer() {
       const m = event.data;
       if (m.type === "ready") setPhase("Ready to start");
       if (m.type === "started") {
+        if (isChromeApp && !webSession.current) {
+          try {
+            webSession.current = startWebSession(id);
+          } catch (e) {
+            setError(String(e));
+          }
+        }
         setStarted(true);
         setPhase("Playing");
         if (isDesktop)
@@ -197,14 +223,21 @@ export default function BuiltinPlayer() {
                 "x-console-deck-slot": silent ? "auto" : "manual",
               },
             });
+          else if (isChromeApp)
+            await putWebSave(id, data, silent ? "auto" : "manual");
           else
             localStorage.setItem(
               `emulation-preview-state-${id}-${silent ? "auto" : "manual"}`,
               JSON.stringify(Array.from(data)),
             );
-          setHasSave(true);
+          if (!silent || !isChromeApp) setHasSave(true);
           if (silent) setHasAuto(true);
-          if (!silent) setStatus("State saved on this PC");
+          if (!silent)
+            setStatus(
+              isChromeApp
+                ? "State saved on this device"
+                : "State saved on this PC",
+            );
         } finally {
           saving.current = null;
         }
@@ -236,6 +269,35 @@ export default function BuiltinPlayer() {
       document.removeEventListener("visibilitychange", pause);
     };
   }, [started, send]);
+  useEffect(() => {
+    if (!isChromeApp || !started) return;
+    const checkpoint = () => {
+      if (webSession.current)
+        try {
+          checkpointWebSession(webSession.current);
+        } catch (e) {
+          setError(String(e));
+        }
+    };
+    const timer = setInterval(checkpoint, 15000);
+    window.addEventListener("pagehide", checkpoint);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("pagehide", checkpoint);
+      checkpoint();
+    };
+  }, [started]);
+  useEffect(
+    () => () => {
+      if (isChromeApp) {
+        if (config?.romUrl?.startsWith("blob:"))
+          URL.revokeObjectURL(config.romUrl);
+        if (config?.biosPath?.startsWith("blob:"))
+          URL.revokeObjectURL(config.biosPath);
+      }
+    },
+    [config],
+  );
   const task = async (fn: () => Promise<void>) => {
     setBusy(true);
     setError("");
@@ -254,7 +316,11 @@ export default function BuiltinPlayer() {
       try {
         if (started) await save(true);
         if (isDesktop) await invoke("builtin_close");
-        else location.href = "/";
+        else {
+          if (isChromeApp && webSession.current)
+            checkpointWebSession(webSession.current);
+          location.href = isChromeApp ? publicPath("/") : "/";
+        }
       } catch (e) {
         closing.current = false;
         throw e;
@@ -295,6 +361,20 @@ export default function BuiltinPlayer() {
           <i className={started ? "live" : ""} />
           {paused ? "Paused" : phase}
         </span>
+        {isChromeApp && (
+          <button
+            aria-label="Player fullscreen"
+            onClick={() =>
+              void (
+                document.fullscreenElement
+                  ? document.exitFullscreen()
+                  : document.documentElement.requestFullscreen()
+              ).catch((e) => setError(String(e)))
+            }
+          >
+            <Maximize size={20} />
+          </button>
+        )}
         <button
           onClick={() => {
             setHelp(true);
@@ -313,12 +393,13 @@ export default function BuiltinPlayer() {
           <iframe
             ref={frame}
             title="Built-in game"
-            src="/emulator/player.html"
+            src={publicPath("/emulator/player.html")}
             allow="autoplay; fullscreen; gamepad"
             onLoad={() =>
               send("init", {
                 config: {
                   ...config,
+                  touchControls,
                   romUrl: config.romUrl || artUrl(config.romPath),
                   biosUrl: config.biosPath
                     ? artUrl(config.biosPath)
@@ -362,17 +443,19 @@ export default function BuiltinPlayer() {
                 ? new Uint8Array(
                     await invoke<ArrayBuffer>("builtin_load", { id }),
                   )
-                : new Uint8Array(
-                    JSON.parse(
-                      localStorage.getItem(
-                        `emulation-preview-state-${id}-manual`,
-                      ) ||
+                : isChromeApp
+                  ? await getWebSave(id)
+                  : new Uint8Array(
+                      JSON.parse(
                         localStorage.getItem(
-                          `emulation-preview-state-${id}-auto`,
+                          `emulation-preview-state-${id}-manual`,
                         ) ||
-                        "[]",
-                    ),
-                  );
+                          localStorage.getItem(
+                            `emulation-preview-state-${id}-auto`,
+                          ) ||
+                          "[]",
+                      ),
+                    );
               send("load", { data: bytes });
               setStatus("Saved state loaded");
             })
@@ -408,7 +491,11 @@ export default function BuiltinPlayer() {
             <button
               onClick={() => {
                 if (isDesktop) void invoke("builtin_close");
-                else location.href = "/";
+                else {
+                  if (isChromeApp && webSession.current)
+                    checkpointWebSession(webSession.current);
+                  location.href = isChromeApp ? publicPath("/") : "/";
+                }
               }}
             >
               {started ? "Exit without saving" : "Return to library"}
@@ -433,13 +520,73 @@ export default function BuiltinPlayer() {
             configured in the game toolbar. Open the toolbar settings to remap
             buttons.
           </p>
-          <p>
-            Escape pauses the game. Use Resume to continue. Saves stay on this
-            PC. Manual checkpoints and autosaves are separate. Exit game and
-            window close try to save before leaving. If the player stops
-            responding, press Alt+F4 twice or use Force close stuck player from
-            the tray menu.
-          </p>
+          {isChromeApp ? (
+            <>
+              <p>
+                Escape pauses. Gamepads use the standard browser mapping. Touch
+                controls can be enabled below. Saves stay in this Chrome
+                profile; keep exported copies of important progress.
+              </p>
+              <button
+                disabled={!started}
+                onClick={() => {
+                  send("touch", { enabled: !touchControls });
+                  setTouchControls(!touchControls);
+                }}
+              >
+                Touch controls: {touchControls ? "on" : "off"}
+              </button>
+              <button
+                disabled={!started || busy}
+                onClick={() =>
+                  void task(async () => {
+                    await save();
+                    downloadWebFile(
+                      (config?.name || "game").replace(/[^a-z0-9-]/gi, "-") +
+                        ".state",
+                      new Blob([new Uint8Array(await getWebSave(id)).buffer]),
+                    );
+                  })
+                }
+              >
+                Export save state
+              </button>
+              <label className="chrome-file-button">
+                Import save state
+                <input
+                  type="file"
+                  accept=".state,.sav"
+                  disabled={!started || busy}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file)
+                      void task(async () => {
+                        if (file.size > 128 * 1024 * 1024)
+                          throw new Error("Save states must be under 128 MB.");
+                        const bytes = new Uint8Array(await file.arrayBuffer());
+                        await putWebSave(id, bytes);
+                        setHasSave(true);
+                        send("load", { data: bytes });
+                        setStatus("Imported save state");
+                      });
+                  }}
+                />
+              </label>
+              <p>
+                Use states exported from the same game and engine. First launch
+                of a console needs internet to cache its engine. ROMs and BIOS
+                files are not uploaded.
+              </p>
+            </>
+          ) : (
+            <p>
+              Escape pauses the game. Use Resume to continue. Saves stay on this
+              PC. Manual checkpoints and autosaves are separate. Exit game and
+              window close try to save before leaving. If the player stops
+              responding, press Alt+F4 twice or use Force close stuck player
+              from the tray menu.
+            </p>
+          )}
           <button
             disabled={!hasAuto || busy}
             onClick={() =>
@@ -451,13 +598,15 @@ export default function BuiltinPlayer() {
                         slot: "auto",
                       }),
                     )
-                  : new Uint8Array(
-                      JSON.parse(
-                        localStorage.getItem(
-                          `emulation-preview-state-${id}-auto`,
-                        ) || "[]",
-                      ),
-                    );
+                  : isChromeApp
+                    ? await getWebSave(id, "auto")
+                    : new Uint8Array(
+                        JSON.parse(
+                          localStorage.getItem(
+                            `emulation-preview-state-${id}-auto`,
+                          ) || "[]",
+                        ),
+                      );
                 send("load", { data: bytes });
                 setStatus("Autosave restored");
                 setHelp(false);
@@ -473,10 +622,16 @@ export default function BuiltinPlayer() {
             available separately with the same release.
           </p>
           <button
-            disabled={!isDesktop || busy}
+            disabled={(!isDesktop && !isChromeApp) || busy}
             onClick={() =>
               void task(async () => {
-                await invoke("builtin_sources");
+                if (isChromeApp)
+                  window.open(
+                    "https://github.com/MDGMusic/Playframe/releases/tag/v0.6.0",
+                    "_blank",
+                    "noopener,noreferrer",
+                  );
+                else await invoke("builtin_sources");
               })
             }
           >
