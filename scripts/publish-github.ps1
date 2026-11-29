@@ -51,6 +51,7 @@ if($prebuilt){
   Invoke-Checked git @('push','origin','HEAD:main')
   Invoke-Checked python @('scripts/restore-release-dependencies.py')
   Invoke-Checked python @('scripts/package-source.py')
+  Copy-Item -LiteralPath 'release/Playframe-source.zip' -Destination 'release/github-upload/Playframe-source.zip' -Force
   Invoke-Checked python @('scripts/package-emulator-sources.py')
   Invoke-Checked python @('scripts/prepare-prebuilt-release.py','--checksums')
 }else{

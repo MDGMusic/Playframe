@@ -12,7 +12,7 @@ for directory,dirs,names in os.walk(root):
     dirs[:]=[d for d in dirs if d not in excluded]
     for name in names:
         item=Path(directory)/name;relative=item.relative_to(root)
-        if name=='private-native-state.json' or item.suffix in {'.exe','.pdb','.tsbuildinfo','.log','.wasm','.pack','.ipa'}:continue
+        if name in {'private-native-state.json','SOURCE-BUILD.txt'} or item.suffix in {'.exe','.pdb','.tsbuildinfo','.log','.wasm','.pack','.ipa'}:continue
         if relative.as_posix().startswith('third_party/emulation-sources/') and name.endswith('.tar.gz'):continue
         if name in {'visual-exploration.png','mobile-ios-preview.png'}:continue
         files.append((item,relative))
