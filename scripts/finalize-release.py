@@ -24,7 +24,8 @@ offset = struct.unpack_from("<I", data, 0x3C)[0]
 assert data[offset:offset + 4] == b"PE\0\0", "Missing PE header"
 assert struct.unpack_from("<H", data, offset + 4)[0] == 0x8664, "Expected x64 application"
 assert struct.unpack_from("<H", data, offset + 24 + 68)[0] == 2, "Expected GUI subsystem"
-assert b"webview2loader.dll" in data.lower(), "Expected native WebView2 loader import"
+# MSVC statically links WebView2Loader, while GNU uses its DLL.
+# Verify the shipped loader bytes below without requiring a dynamic import string.
 assert loader.read_bytes() == (root / "src-tauri/resources/WebView2Loader.dll").read_bytes()
 assert installer.is_file() and installer.stat().st_size > 1_000_000
 presentmon = binary.parent / "presentmon/PresentMon.exe"

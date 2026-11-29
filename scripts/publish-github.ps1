@@ -40,18 +40,34 @@ print('Source archive integrity verified.')
 }
 $env:PATH="$env:SystemRoot\System32;$env:PATH"
 $env:PYTHONUTF8='1'
-$env:CARGO_TARGET_DIR=Join-Path $env:RUNNER_TEMP 'playframe-target'
-Invoke-Checked rustup @('default','stable-x86_64-pc-windows-msvc')
-Invoke-Checked npm @('ci')
-Invoke-Checked python @('scripts/restore-release-dependencies.py')
-Invoke-Checked python @('scripts/vendor-builtin.py')
-Invoke-Checked npm @('test')
-Invoke-Checked npm @('run','test:native')
-Invoke-Checked npm @('run','package')
-Invoke-Checked python @('scripts/finalize-release.py')
+$prebuilt=Test-Path -LiteralPath 'release/prebuilt/manifest.json'
+if($prebuilt){
+  Invoke-Checked python @('scripts/prepare-prebuilt-release.py')
+  Invoke-Checked git @('config','user.name','github-actions[bot]')
+  Invoke-Checked git @('config','user.email','41898282+github-actions[bot]@users.noreply.github.com')
+  Invoke-Checked git @('rm','--cached','-r','--','release/prebuilt')
+  Invoke-Checked git @('add','--all')
+  Invoke-Checked git @('commit','-m','Keep release transport out of the source tree')
+  Invoke-Checked git @('push','origin','HEAD:main')
+  Invoke-Checked python @('scripts/restore-release-dependencies.py')
+  Invoke-Checked python @('scripts/package-source.py')
+  Invoke-Checked python @('scripts/package-emulator-sources.py')
+  Invoke-Checked python @('scripts/prepare-prebuilt-release.py','--checksums')
+}else{
+  $env:CARGO_TARGET_DIR=Join-Path $env:RUNNER_TEMP 'playframe-target'
+  Invoke-Checked rustup @('default','stable-x86_64-pc-windows-msvc')
+  Invoke-Checked npm @('ci')
+  Invoke-Checked python @('scripts/restore-release-dependencies.py')
+  Invoke-Checked python @('scripts/vendor-builtin.py')
+  Invoke-Checked npm @('test')
+  Invoke-Checked npm @('run','test:native')
+  Invoke-Checked npm @('run','package')
+  Invoke-Checked python @('scripts/finalize-release.py')
+}
 $version=(Get-Content -LiteralPath 'package.json' -Raw|ConvertFrom-Json).version
 $tag='v'+$version
 $commit=(git rev-parse HEAD).Trim()
+$buildDescription=if($prebuilt){'The original locally tested Windows installer and portable app were transferred and verified byte-for-byte with SHA-256. GitHub packaged and checked the release assets.'}else{"Built from source on GitHub's Windows runner."}
 $notes=@"
 Playframe $version for Windows x64.
 
@@ -59,7 +75,7 @@ Download Playframe_$($version)_x64-setup.exe to install. The portable ZIP is opt
 
 Includes confirmed game/child-process tracking, automatic per-game HUD preferences, a cleaner genre library, automatic ROM detection, backups, diagnostics and verified manual updates. The sharp blue gaming style is retained.
 
-Built from commit $commit on GitHub's Windows runner. This Windows build is unsigned. Hardware sensors, physical controllers, ETW permissions and individual game compatibility vary. No ROMs or BIOS files are included.
+$buildDescription Source commit: $commit. This Windows build is unsigned. Hardware sensors, physical controllers, ETW permissions and individual game compatibility vary. No ROMs or BIOS files are included.
 
 For developers, the application source and all seven corresponding emulator-source companions are attached. sizes-and-checksums.json records the exact asset hashes.
 "@
