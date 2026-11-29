@@ -1,0 +1,23 @@
+{
+  "runtime": "EmulatorJS",
+  "version": "4.2.3",
+  "release_sha256": "07d451bc06fa3ad04ab30d9b94eb63ac34ad0babee52d60357b002bde8f3850b",
+  "cores": [
+    "fceumm",
+    "snes9x",
+    "gambatte",
+    "mgba",
+    "picodrive",
+    "mupen64plus_next",
+    "desmume2015",
+    "pcsx_rearmed",
+    "stella2014"
+  ],
+  "modifications": [
+    "Readable offline loader",
+    "Unpacked engine files; no eval-based archive worker",
+    "No online update check or CDN fallback",
+    "Optional wake-lock denial is caught in core JS glue"
+  ],
+  "sources": "emulation-sources (installer/portable folder)"
+}

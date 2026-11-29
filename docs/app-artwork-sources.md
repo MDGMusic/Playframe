@@ -1,0 +1,7 @@
+# Connected application artwork
+
+Official pages were checked for all eight connected apps. Wide cached artwork was retrieved for [Discord](https://discord.com/branding), [Roblox Studio](https://create.roblox.com/) and [Steam](https://store.steampowered.com/about/). These images are cached locally in the user's app data and used offline.
+
+[Roblox Player](https://www.roblox.com/) and [Riot Client](https://www.riotgames.com/en) supplied square brand/logo images rather than wide artwork, so the interface retains their local logos. Suitable downloadable artwork could not be retrieved from the checked pages for [Blender](https://www.blender.org/download/demo-files/), [Epic Games Launcher](https://www.epicgames.com/site/en-US/home) and [Microsoft Edge](https://www.microsoft.com/en-us/edge); their existing local logos remain prominent. This is a retrieval limitation, not a claim that no images exist elsewhere.
+
+`scripts/cache-app-art.py` records source/image URLs in the local `artwork/app-artwork.json` cache catalog. Native loading only fills missing app covers, validates local raster dimensions, and preserves user-selected covers. No game/application executable paths or settings were changed by artwork lookup. Vendor artwork is not bundled into the application or substituted for unrelated apps. It stays in the user's local cache; source screenshots document the user's requested catalog.

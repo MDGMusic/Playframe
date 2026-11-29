@@ -1,0 +1,11 @@
+--- a/data/loader.js
++++ b/data/loader.js
+@@ -69,7 +69,7 @@
+         }
+     }
+ 
+-    if (("undefined" != typeof EJS_DEBUG_XX && true === EJS_DEBUG_XX)) {
++    if (true) { // Console Deck: bundled readable scripts, no minified/CDN fallback.
+         for (let i = 0; i < scripts.length; i++) {
+             await loadScript(scripts[i]);
+         }

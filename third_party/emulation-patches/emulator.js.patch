@@ -1,0 +1,174 @@
+--- a/data/src/emulator.js
++++ b/data/src/emulator.js
+@@ -41,6 +41,8 @@
+         if (this.isSafari && this.isMobile) {
+             rv.n64 = rv.n64.reverse();
+         }
++        const bundled = ["fceumm", "snes9x", "gambatte", "mgba", "picodrive", "mupen64plus_next", "desmume2015", "pcsx_rearmed", "stella2014"];
++        for (const key of Object.keys(rv)) rv[key] = rv[key].filter(core => bundled.includes(core));
+         return rv;
+     }
+     requiresThreads(core) {
+@@ -204,7 +206,7 @@
+         this.extensions = [];
+         this.initControlVars();
+         this.debug = (window.EJS_DEBUG_XX === true);
+-        if (this.debug || (window.location && ["localhost", "127.0.0.1"].includes(location.hostname))) this.checkForUpdates();
++        // Console Deck offline build: version checks disabled.
+         this.netplayEnabled = (window.EJS_DEBUG_XX === true) && (window.EJS_EXPERIMENTAL_NETPLAY === true);
+         this.config = config;
+         this.config.buttonOpts = this.buildButtonOptions(this.config.buttonOpts);
+@@ -521,120 +523,39 @@
+         this.handleResize();
+         this.failedToStart = true;
+     }
+-    downloadGameCore() {
+-        this.textElem.innerText = this.localization("Download Game Core");
+-        if (!this.config.threads && this.requiresThreads(this.getCore())) {
+-            this.startGameError(this.localization("Error for site owner") + "\n" + this.localization("Check console"));
+-            console.warn("This core requires threads, but EJS_threads is not set!");
+-            return;
+-        }
+-        if (!this.supportsWebgl2 && this.requiresWebGL2(this.getCore())) {
+-            this.startGameError(this.localization("Outdated graphics driver"));
+-            return;
+-        }
+-        if (this.config.threads && typeof window.SharedArrayBuffer !== "function") {
+-            this.startGameError(this.localization("Error for site owner") + "\n" + this.localization("Check console"));
+-            console.warn("Threads is set to true, but the SharedArrayBuffer function is not exposed. Threads requires 2 headers to be set when sending you html page. See https://stackoverflow.com/a/68630724");
+-            return;
+-        }
+-        const gotCore = (data) => {
+-            this.defaultCoreOpts = {};
+-            this.checkCompression(new Uint8Array(data), this.localization("Decompress Game Core")).then((data) => {
+-                let js, thread, wasm;
+-                for (let k in data) {
+-                    if (k.endsWith(".wasm")) {
+-                        wasm = data[k];
+-                    } else if (k.endsWith(".worker.js")) {
+-                        thread = data[k];
+-                    } else if (k.endsWith(".js")) {
+-                        js = data[k];
+-                    } else if (k === "build.json") {
+-                        this.checkCoreCompatibility(JSON.parse(new TextDecoder().decode(data[k])));
+-                    } else if (k === "core.json") {
+-                        let core = JSON.parse(new TextDecoder().decode(data[k]));
+-                        this.extensions = core.extensions;
+-                        this.coreName = core.name;
+-                        this.repository = core.repo;
+-                        this.defaultCoreOpts = core.options;
+-                        this.enableMouseLock = core.options.supportsMouse;
+-                        this.retroarchOpts = core.retroarchOpts;
+-                        this.saveFileExt = core.save;
+-                    } else if (k === "license.txt") {
+-                        this.license = new TextDecoder().decode(data[k]);
+-                    }
+-                }
+-
+-                if (this.saveFileExt === false) {
+-                    this.elements.bottomBar.saveSavFiles[0].style.display = "none";
+-                    this.elements.bottomBar.loadSavFiles[0].style.display = "none";
+-                }
+-
+-                this.initGameCore(js, wasm, thread);
+-            });
+-        }
+-        const report = "cores/reports/" + this.getCore() + ".json";
+-        this.downloadFile(report, null, false, { responseType: "text", method: "GET" }).then(async rep => {
+-            if (rep === -1 || typeof rep === "string" || typeof rep.data === "string") {
+-                rep = {};
+-            } else {
+-                rep = rep.data;
+-            }
+-            if (!rep.buildStart) {
+-                console.warn("Could not fetch core report JSON! Core caching will be disabled!");
+-                rep.buildStart = Math.random() * 100;
+-            }
+-            if (this.webgl2Enabled === null) {
+-                this.webgl2Enabled = rep.options ? rep.options.defaultWebGL2 : false;
+-            }
+-            if (this.requiresWebGL2(this.getCore())) {
+-                this.webgl2Enabled = true;
+-            }
+-            let threads = false;
+-            if (typeof window.SharedArrayBuffer === "function") {
+-                const opt = this.preGetSetting("ejs_threads");
+-                if (opt) {
+-                    threads = (opt === "enabled");
+-                } else {
+-                    threads = this.config.threads;
+-                }
+-            }
+-
+-            let legacy = (this.supportsWebgl2 && this.webgl2Enabled ? "" : "-legacy");
+-            let filename = this.getCore() + (threads ? "-thread" : "") + legacy + "-wasm.data";
+-            if (!this.debug) {
+-                const result = await this.storage.core.get(filename);
+-                if (result && result.version === rep.buildStart) {
+-                    gotCore(result.data);
+-                    return;
+-                }
+-            }
+-            const corePath = "cores/" + filename;
+-            let res = await this.downloadFile(corePath, (progress) => {
+-                this.textElem.innerText = this.localization("Download Game Core") + progress;
+-            }, false, { responseType: "arraybuffer", method: "GET" });
+-            if (res === -1) {
+-                console.log("File not found, attemping to fetch from emulatorjs cdn.");
+-                console.error("**THIS METHOD IS A FAILSAFE, AND NOT OFFICIALLY SUPPORTED. USE AT YOUR OWN RISK**");
+-                let version = this.ejs_version.endsWith("-beta") ? "nightly" : this.ejs_version;
+-                res = await this.downloadFile(`https://cdn.emulatorjs.org/${version}/data/${corePath}`, (progress) => {
+-                    this.textElem.innerText = this.localization("Download Game Core") + progress;
+-                }, true, { responseType: "arraybuffer", method: "GET" });
+-                if (res === -1) {
+-                    if (!this.supportsWebgl2) {
+-                        this.startGameError(this.localization("Outdated graphics driver"));
+-                    } else {
+-                        this.startGameError(this.localization("Error downloading core") + " (" + filename + ")");
+-                    }
+-                    return;
+-                }
+-                console.warn("File was not found locally, but was found on the emulatorjs cdn.\nIt is recommended to download the stable release from here: https://cdn.emulatorjs.org/releases/");
+-            }
+-            gotCore(res.data);
+-            this.storage.core.put(filename, {
+-                version: rep.buildStart,
+-                data: res.data
+-            });
+-        });
++    // Console Deck offline loader: load bundled unpacked cores. This avoids
++    // the upstream archive worker's string evaluation under the app CSP.
++    async downloadGameCore() {
++        try {
++            this.textElem.innerText = "Loading built-in engine";
++            const core = this.getCore();
++            if (!["fceumm", "snes9x", "gambatte", "mgba", "picodrive", "mupen64plus_next", "desmume2015", "pcsx_rearmed", "stella2014"].includes(core)) throw new Error("This engine is not bundled");
++            this.webgl2Enabled = this.supportsWebgl2;
++            const folder = "cores/unpacked/" + core + (this.webgl2Enabled ? "-wasm" : "-legacy-wasm") + "/";
++            const load = async (file, type) => {
++                const response = await this.downloadFile(folder + file, null, false, { responseType: type, method: "GET" });
++                if (response === -1) throw new Error("Missing bundled engine file: " + file);
++                return response.data;
++            };
++            const [meta, build, license, js, wasm] = await Promise.all([
++                load("core.json", "text"), load("build.json", "text"), load("license.txt", "text"),
++                load(core + "_libretro.js", "arraybuffer"), load(core + "_libretro.wasm", "arraybuffer")
++            ]);
++            const info = typeof meta === "string" ? JSON.parse(meta) : meta;
++            this.checkCoreCompatibility(typeof build === "string" ? JSON.parse(build) : build);
++            this.extensions = info.extensions;
++            this.coreName = info.name;
++            this.repository = info.repo;
++            this.defaultCoreOpts = info.options || {};
++            this.enableMouseLock = info.options && info.options.supportsMouse;
++            this.retroarchOpts = info.retroarchOpts;
++            this.saveFileExt = info.save;
++            this.license = license;
++            this.initGameCore(new Uint8Array(js), new Uint8Array(wasm), null);
++        } catch (error) {
++            this.startGameError("Could not load the built-in engine. Reinstall the app if files are missing.");
++            window.dispatchEvent(new ErrorEvent("error", { message: String(error) }));
++        }
+     }
+     initGameCore(js, wasm, thread) {
+         let script = this.createElement("script");

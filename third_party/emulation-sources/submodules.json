@@ -1,0 +1,62 @@
+[
+  {
+    "component": "picodrive-cpu_cyclone.tar.gz",
+    "parent": "picodrive",
+    "path": "cpu/cyclone",
+    "repo": "irixxxx/cyclone68000",
+    "ref": "3ac7cf1bdeecb60e2414980e8dc72ff092f69769",
+    "url": "https://codeload.github.com/irixxxx/cyclone68000/tar.gz/3ac7cf1bdeecb60e2414980e8dc72ff092f69769",
+    "sha256": "e570e121721441c1bf8015a8bce8614b73954e2344b983b3650e591952f74a6c",
+    "bytes": 64766
+  },
+  {
+    "component": "picodrive-pico_cd_libchdr.tar.gz",
+    "parent": "picodrive",
+    "path": "pico/cd/libchdr",
+    "repo": "irixxxx/libchdr",
+    "ref": "e62ac5995b1c7ef65ece35293914843b8ee57d49",
+    "url": "https://codeload.github.com/irixxxx/libchdr/tar.gz/e62ac5995b1c7ef65ece35293914843b8ee57d49",
+    "sha256": "59b99005d3d6317a0d1e45e1c4abf0e551070dbf32c8fdc66ed5b4ae6d8ea702",
+    "bytes": 4221062
+  },
+  {
+    "component": "picodrive-pico_sound_emu2413.tar.gz",
+    "parent": "picodrive",
+    "path": "pico/sound/emu2413",
+    "repo": "digital-sound-antiques/emu2413",
+    "ref": "a2dfc20ff507e4fd075cd325620bcea655e2c1f7",
+    "url": "https://codeload.github.com/digital-sound-antiques/emu2413/tar.gz/a2dfc20ff507e4fd075cd325620bcea655e2c1f7",
+    "sha256": "bd816079cfbf13c56a260c095d6b8e260c2f877e5b13f50d4e570b96e8b92830",
+    "bytes": 17892
+  },
+  {
+    "component": "picodrive-platform_common_dr_libs.tar.gz",
+    "parent": "picodrive",
+    "path": "platform/common/dr_libs",
+    "repo": "mackron/dr_libs",
+    "ref": "dd762b861ecadf5ddd5fb03e9ca1db6707b54fbb",
+    "url": "https://codeload.github.com/mackron/dr_libs/tar.gz/dd762b861ecadf5ddd5fb03e9ca1db6707b54fbb",
+    "sha256": "8f0be8a4aa27cd4ddaba41acbb845b1641964f2cc2f5a5f7b4b72f73368c1c12",
+    "bytes": 514046
+  },
+  {
+    "component": "picodrive-platform_libpicofe.tar.gz",
+    "parent": "picodrive",
+    "path": "platform/libpicofe",
+    "repo": "irixxxx/libpicofe",
+    "ref": "9ed5822606dd7ff20a782a882e8fd611cb53ba88",
+    "url": "https://codeload.github.com/irixxxx/libpicofe/tar.gz/9ed5822606dd7ff20a782a882e8fd611cb53ba88",
+    "sha256": "458519aaa70916528e593f1f052aa45f704670fba094b409478a8197e6f076a7",
+    "bytes": 92755
+  },
+  {
+    "component": "pcsx_rearmed-frontend_libpicofe.tar.gz",
+    "parent": "pcsx_rearmed",
+    "path": "frontend/libpicofe",
+    "repo": "notaz/libpicofe",
+    "ref": "ee0dca9e10ef44d7900c1158cd8025eb86064aeb",
+    "url": "https://codeload.github.com/notaz/libpicofe/tar.gz/ee0dca9e10ef44d7900c1158cd8025eb86064aeb",
+    "sha256": "daaf73c97a97add98ab19d3dc90b981313403f74b74c43e93259a432e73b2fc1",
+    "bytes": 91035
+  }
+]

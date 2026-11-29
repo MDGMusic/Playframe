@@ -1,0 +1,35 @@
+# Interface and desktop research
+
+Research date: 14 November 2026. These are product-design findings and implementation decisions, not claims that the reference applications were installed or tested on this machine.
+
+## References and findings
+
+| Reference | Findings from accessible official documentation | Decision for Playframe |
+| --- | --- | --- |
+| [Steam Big Picture](https://help.steampowered.com/en/faqs/view/3725-76D3-3F31-FB63) | Valve describes a fullscreen interface designed for TV readability and game-controller interaction, also usable on monitors. Alt+Enter toggles fullscreen. Its documented exit route is deliberately discoverable. The official search index exposed readable documentation; direct extraction returned only an image. | Large type and artwork, a conspicuous focus border, a persistent exit route, fullscreen keyboard shortcut, and no dependence on a mouse. |
+| [Steam Deck software / SteamOS gaming mode](https://www.steamdeck.com/en/software) | Valve presents a controller-first console experience, an accessible library with favorites and collections, settings reachable within that experience, and a route back to the desktop. Official product imagery is embedded on the page. | Make browsing and launching the central experience. Keep favorites and recent games close to the home screen. Return to Windows stays available. Do not copy Steam branding or add its store/community features. |
+| [RetroBat system/game views](https://wiki.retrobat.org/navigation/system-view-and-game-view) and [view options](https://wiki.retrobat.org/navigation/view-options) | Browsing separates systems/collections from their game lists. D-pad browsing, select/back actions, search, sorting, and theme-dependent game views are explicit. Empty groups can be hidden. | Offer a collection-focused Retro Console composition, predictable directional navigation, and honest empty states. Keep source filters, search, and sort near the library. |
+| [RetroBat main menu](https://wiki.retrobat.org/navigation/main-menu) | Appearance, display transitions, controller configuration, collection management, and system options are grouped. Themes can change game-list composition. | Use readable settings categories and meaningful layout presets, with appearance separate from native launch behavior. |
+| [ES-DE official user guide](https://gitlab.com/es-de/emulationstation-de/-/blob/master/USERGUIDE.md?plain=0) | The indexed official guide describes theme variants, color schemes, font sizing, aspect ratios, and transitions. Themes can supply different layouts and navigation. The direct GitLab extraction displayed “Loading”; these findings rely on the official indexed excerpt rather than a locally running ES-DE instance. | Version theme data. Make composition independent of colors. Validate imported values, support live preview and reset, and make layout responsive instead of assuming one aspect ratio. |
+| [Playnite fullscreen guide](https://api.playnite.link/docs/manual/gettingStarted/playniteFullscreenMode.html) | Fullscreen mode is intended for couch/controller use. A top panel switches filter presets with bumpers; other panels handle filters and the library. A opens game details by default. Controller support depends on device mappings. | Bumpers switch main destinations, A selects, B returns, and the detail view provides the launch action. Show controller connection state without promising every device works. |
+| [Playnite troubleshooting](https://api.playnite.link/docs/manual/gettingStarted/helpAndTroubleshooting/troubleshooting.html) | The documentation acknowledges game-exit focus restoration is not always reliable and discourages unnecessary elevation. | Run as the current user. Distinguish directly tracked executable sessions from launcher handoffs; avoid invented playtime or guaranteed return behavior. |
+
+## Windows and implementation guidance
+
+[Microsoft Windows app best practices](https://learn.microsoft.com/en-us/windows/apps/get-started/best-practices) emphasizes responsive layouts, multiple input methods, expected window behavior, accessibility, resource use, and testing across dimensions and scale settings. The page shows an authorization notice but its substantive guidance was readable. Apply these principles through a resizable native window, keyboard shortcuts, local persistence, restrained effects, and explicit error feedback.
+
+[Microsoft keyboard guidance](https://learn.microsoft.com/en-us/windows/apps/develop/input/keyboard-interactions) calls for logical tab order, sensible initial focus, arrow navigation within groups, and obvious focus visuals. All actions should use real semantic controls. Dialogs must receive focus, constrain it while open, support Escape/back, and return focus to the trigger.
+
+[Microsoft high-DPI guidance](https://learn.microsoft.com/en-us/windows/win32/hidpi/high-dpi-desktop-application-development-on-windows?redirectedfrom=MSDN) explains why display scale can change during a session and recommends per-monitor awareness. Use the native framework's DPI behavior plus CSS pixels and responsive layouts. Screenshots at two resolutions do not establish that mixed-DPI monitor movement works; record hardware testing separately.
+
+[Tauri 2 capabilities](https://v2.tauri.app/security/capabilities/) scopes frontend access to native functionality. Bundle the interface locally, use a restrictive content policy, limit capability permissions, validate native command arguments, and expose intentional library/window actions rather than arbitrary shell execution.
+
+[Tauri Windows distribution](https://v2.tauri.app/distribute/windows-installer/) supports NSIS setup executables and WiX MSI packages. A per-user NSIS install avoids ordinary administrator requirements. WebView2 installation strategy determines whether first installation needs internet; offline use after installation is a separate property. Unsigned builds must be identified honestly.
+
+## Resulting product direction
+
+The original visual direction is a quiet charcoal canvas, warm ivory type, a restrained lime action color, cinematic artwork with protected text contrast, and horizontal cover browsing. Home prioritizes one featured title and a short set of useful sections. The library offers grid, row, and list compositions; the detail view places the title, launch action, and metadata over a readable artwork treatment. Settings use the same type, spacing, and focus system.
+
+Game records come from verified local manifests, selected shortcuts, or explicit manual targets. No fabricated installed games are shipped as user data. Optional demonstration artwork or a preview mode must be visibly identified. Local artwork is retained independently of network access; missing artwork gets an intentional title treatment and a replacement action.
+
+The reference documentation does not specify exact animation curves, font metrics, spacing, or performance costs. The values in [design-system.md](design-system.md) are original implementation choices. Screen-by-screen screenshots and measured checks, rather than reference-product similarity, determine delivery quality.

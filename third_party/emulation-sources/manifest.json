@@ -1,0 +1,109 @@
+[
+  {
+    "component": "EmulatorJS",
+    "repo": "EmulatorJS/EmulatorJS",
+    "ref": "v4.2.3",
+    "url": "https://codeload.github.com/EmulatorJS/EmulatorJS/tar.gz/v4.2.3",
+    "sha256": "7dde1d271379d884bd433a1153d6f24b027180363141a300bb94cb81a287d6d1",
+    "bytes": 561383
+  },
+  {
+    "component": "fceumm",
+    "repo": "EmulatorJS/libretro-fceumm",
+    "until": "2025-06-14T17:55:31+00:00",
+    "ref": "d9d7e141274d07186b6a871ca2919b6f13cfb2f9",
+    "url": "https://codeload.github.com/EmulatorJS/libretro-fceumm/tar.gz/d9d7e141274d07186b6a871ca2919b6f13cfb2f9",
+    "sha256": "d6a15be9978144a16698a5194d2df0b715f2d3c874bbe144b7a33fc6a9f9c652",
+    "bytes": 763445
+  },
+  {
+    "component": "snes9x",
+    "repo": "EmulatorJS/snes9x",
+    "until": "2025-06-14T17:58:11+00:00",
+    "ref": "6ca2343e5f3b0acbea49ca958251e3a0af58a81d",
+    "url": "https://codeload.github.com/EmulatorJS/snes9x/tar.gz/6ca2343e5f3b0acbea49ca958251e3a0af58a81d",
+    "sha256": "fae5c3d1c851afca2e90d1b243571492e3acf17733de0923adc4bb6ab1a5c968",
+    "bytes": 5159872
+  },
+  {
+    "component": "gambatte",
+    "repo": "EmulatorJS/gambatte-libretro",
+    "until": "2025-06-14T18:09:21+00:00",
+    "ref": "811b1f7a56c16f8588caada36d7a3f9a56cb16d4",
+    "url": "https://codeload.github.com/EmulatorJS/gambatte-libretro/tar.gz/811b1f7a56c16f8588caada36d7a3f9a56cb16d4",
+    "sha256": "e0129a7ccfa6fc2c3133ba49b805e877f26c6d5f85e283c89590b51ee25d5468",
+    "bytes": 983145
+  },
+  {
+    "component": "mgba",
+    "repo": "EmulatorJS/mgba",
+    "until": "2025-06-14T18:10:32+00:00",
+    "ref": "57678d6180e7020798809703283e02d2bba18b63",
+    "url": "https://codeload.github.com/EmulatorJS/mgba/tar.gz/57678d6180e7020798809703283e02d2bba18b63",
+    "sha256": "94277315d6f4d15816b5d13fb0c77adfc03690a5a4eb789bd18c214978d20ac1",
+    "bytes": 15320050
+  },
+  {
+    "component": "picodrive",
+    "repo": "EmulatorJS/picodrive",
+    "until": "2025-06-14T18:38:00+00:00",
+    "ref": "7cbcd419b7acc2286b7a8bcd15776b5444ffff28",
+    "url": "https://codeload.github.com/EmulatorJS/picodrive/tar.gz/7cbcd419b7acc2286b7a8bcd15776b5444ffff28",
+    "sha256": "7058f9c613fdffaf925ade285512951aeb94a6252b2295bd74adb099f4b1196b",
+    "bytes": 2028719
+  },
+  {
+    "component": "mupen64plus_next",
+    "repo": "EmulatorJS/mupen64plus-libretro-nx",
+    "until": "2025-06-14T18:12:53+00:00",
+    "ref": "0346d3ef26016bb4de604cf918d004bd791447ee",
+    "url": "https://codeload.github.com/EmulatorJS/mupen64plus-libretro-nx/tar.gz/0346d3ef26016bb4de604cf918d004bd791447ee",
+    "sha256": "b716ed46a830aa7af0294cda12a4baa780ed2bb113bcca92b5eee14af3ddacc3",
+    "bytes": 14960200
+  },
+  {
+    "component": "desmume2015",
+    "repo": "EmulatorJS/desmume2015",
+    "until": "2025-06-14T18:18:32+00:00",
+    "ref": "b4ae0af744cf8f7895f3586ece449f876f3142e6",
+    "url": "https://codeload.github.com/EmulatorJS/desmume2015/tar.gz/b4ae0af744cf8f7895f3586ece449f876f3142e6",
+    "sha256": "03cd260153541e78d25a107972ec179a66b225d0e9539a503107f957d0ba91e6",
+    "bytes": 1366559
+  },
+  {
+    "component": "pcsx_rearmed",
+    "repo": "EmulatorJS/pcsx_rearmed",
+    "until": "2025-06-14T18:34:16+00:00",
+    "ref": "f29871dde1742cafb0ab56ba33636a8600bbbd80",
+    "url": "https://codeload.github.com/EmulatorJS/pcsx_rearmed/tar.gz/f29871dde1742cafb0ab56ba33636a8600bbbd80",
+    "sha256": "980d84b6178812d8ee0a64f2f1d4a2a01329d6ffd8211dbd4b1889c929576f87",
+    "bytes": 7318889
+  },
+  {
+    "component": "stella2014",
+    "repo": "EmulatorJS/stella2014-libretro",
+    "until": "2025-06-14T18:26:44+00:00",
+    "ref": "1f578c36382bb5a86a0fe245973fa557f369738b",
+    "url": "https://codeload.github.com/EmulatorJS/stella2014-libretro/tar.gz/1f578c36382bb5a86a0fe245973fa557f369738b",
+    "sha256": "e42d957d19eef96106a656fa8346e23be6aed9be31a90ef6d239cec1b61357cb",
+    "bytes": 740055
+  },
+  {
+    "component": "build",
+    "repo": "EmulatorJS/build",
+    "until": "2025-06-14T17:55:31Z",
+    "ref": "b24e5b535034dc7c3428d76f236d4793881969b6",
+    "url": "https://codeload.github.com/EmulatorJS/build/tar.gz/b24e5b535034dc7c3428d76f236d4793881969b6",
+    "sha256": "8b918f49db722fd9982436716a42367e80334ff85d81077fa8e8fc00b7ad4493",
+    "bytes": 21217
+  },
+  {
+    "component": "RetroArch",
+    "repo": "EmulatorJS/RetroArch",
+    "until": "2025-06-14T17:55:31Z",
+    "ref": "c9eb36d4dbb801979f78de517f98b94fee5317e7",
+    "url": "https://codeload.github.com/EmulatorJS/RetroArch/tar.gz/c9eb36d4dbb801979f78de517f98b94fee5317e7",
+    "sha256": "8aa1b681ce76d303b9a841666ed0beaa0a0a06ac3a6ace93301cc6c118383753",
+    "bytes": 70995646
+  }
+]

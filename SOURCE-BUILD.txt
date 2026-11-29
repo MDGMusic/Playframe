@@ -1,0 +1,9 @@
+PLAYFRAME SOURCE BUILD
+Install Node.js, Rust/Tauri Windows prerequisites and Python 3.
+Run npm ci, then python scripts/vendor-builtin.py to restore the checksum-pinned
+EmulatorJS release and both engine variants. Restore PresentMon.exe using the
+official URL/hash in third_party/presentmon/README.md. Then npm run build and
+npm run package. The source companions supply the original pinned archives;
+extract them into third_party/emulation-sources to rebuild the release set.
+Readable runtime code, patches, manifests, licenses, build scripts and tests
+are included. Generated binaries and screenshots are omitted.
