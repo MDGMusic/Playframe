@@ -1,5 +1,9 @@
 # Playframe
 
+[**Download the Windows installer**](https://github.com/MDGMusic/Playframe/releases/download/v0.6.0/Playframe_0.6.0_x64-setup.exe) · [Portable ZIP](https://github.com/MDGMusic/Playframe/releases/download/v0.6.0/Playframe-portable-windows-x64.zip) · [All release files and sources](https://github.com/MDGMusic/Playframe/releases/tag/v0.6.0)
+
+Windows x64 · Version 0.6.0 · Installer 26.88 MiB · Unsigned build.
+
 Version 0.6.0 improves confirmed game sessions, automatic per-game HUD preferences, library browsing, ROM detection, backups, diagnostics and verified manual update downloads. See [the complete behavior and test limits](docs/refinements-0.6.md).
 
 Version 0.5.1 reduces distribution size while retaining all emulators and app features. See [GitHub publishing](docs/github-distribution.md).
