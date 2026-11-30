@@ -171,7 +171,7 @@ export default function InstallSite() {
             />
           </div>
           <p className="product-caption">
-            The same Playframe interface. Fictional demo artwork shown.
+          Example library with official game artwork. Game availability varies by platform.
           </p>
         </section>
         <section className="product-experience" id="experience">

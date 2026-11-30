@@ -9,7 +9,19 @@ try {
     deviceScaleFactor: 1,
   });
   const state = structuredClone(defaultState);
-  state.settings.showDemo = true;
+  state.settings.showDemo = false;
+  const artwork = async (id, file) => {
+    const url=`https://cdn.akamai.steamstatic.com/steam/apps/${id}/${file}`;
+    const response=await fetch(url);
+    if(!response.ok)throw Error(`Artwork download failed: ${url} (${response.status})`);
+    return `data:${response.headers.get("content-type")};base64,${Buffer.from(await response.arrayBuffer()).toString("base64")}`;
+  };
+  const titles=[[620,"Portal 2","Puzzle","Explore Aperture Science with portals, puzzles and co-op."],[220,"Half-Life 2","FPS","Return to City 17 in Valve’s first-person adventure."],[440,"Team Fortress 2","Action","Choose a class and join the team."],[550,"Left 4 Dead 2","Action","Survive together in cooperative zombie action."]];
+  state.entries=await Promise.all(titles.map(async([id,name,genre,description],index)=>({
+    id:`art-preview-${id}`,name,kind:"game",source:"manual",target:`https://store.steampowered.com/app/${id}/`,args:[],description,categories:[genre],genres:[genre],collections:[],favorite:index===0,addedAt:100-index,playtime:0,controllerSupport:"native",
+    cover:await artwork(id,"library_600x900.jpg"),
+    ...(index===0?{hero:await artwork(id,"library_hero.jpg")}:{}),
+  })));
   await page.addInitScript(
     (s) =>
       localStorage.setItem("playframe-chrome-library-v1", JSON.stringify(s)),
@@ -31,7 +43,7 @@ try {
     "from PIL import Image; Image.open('tests/chrome-results/shared-dashboard.png').convert('RGB').save('public/pwa/dashboard-preview.webp', 'WEBP', quality=88)",
   ]);
   console.log(
-    "Captured the real shared dashboard with clearly fictional demo artwork.",
+    "Captured the shared dashboard with official Valve game artwork; isolated example library only.",
   );
 } finally {
   await browser.close();
