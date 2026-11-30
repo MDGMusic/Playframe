@@ -1,3 +1,5 @@
+import { isChromeApp } from "./platform";
+import { checkedWebUrl } from "./webStorage";
 import { useState, type SyntheticEvent } from "react";
 import {
   Check,
@@ -78,6 +80,14 @@ export default function EntryEditor({
       setError("The name or target is too long.");
       return;
     }
+    if (isChromeApp && !draft.webRomId) {
+      try {
+        checkedWebUrl(draft.target);
+      } catch (e) {
+        setError(String(e));
+        return;
+      }
+    }
     onSave({
       ...draft,
       name: draft.name.trim(),
@@ -101,7 +111,9 @@ export default function EntryEditor({
       }
       subtitle={
         editor.fresh
-          ? "Choose a Windows executable or shortcut. We’ll take it from here."
+          ? isChromeApp
+            ? "Add an HTTPS web game or website, then choose your artwork."
+            : "Choose a Windows executable or shortcut. We’ll take it from here."
           : "Artwork, organization, and launch settings."
       }
       onClose={onClose}
@@ -187,16 +199,28 @@ export default function EntryEditor({
             />
           </div>
           <label className="field">
-            <span>Launch target</span>
+            <span>
+              {isChromeApp
+                ? draft.webRomId
+                  ? "Imported ROM"
+                  : "Game or website address"
+                : "Launch target"}
+            </span>
             <span className="input-with-button">
               <input
-                aria-label="Launch target"
+                aria-label={isChromeApp ? "Game address" : "Launch target"}
+                readOnly={isChromeApp && !!draft.webRomId}
                 value={draft.target}
                 onChange={(e) => patch({ target: e.target.value })}
-                placeholder="C:\Games\YourGame.exe"
+                placeholder={
+                  isChromeApp
+                    ? "https://example.com/game"
+                    : "C:\\Games\\YourGame.exe"
+                }
               />
               <Button
                 label="Browse executable or shortcut"
+                disabled={isChromeApp}
                 onClick={() =>
                   void (async () => {
                     try {
@@ -227,7 +251,7 @@ export default function EntryEditor({
             <textarea
               aria-label="Description"
               value={draft.description}
-              maxLength={5000}
+              maxLength={isChromeApp ? 1200 : 5000}
               rows={3}
               onChange={(e) => patch({ description: e.target.value })}
               placeholder="A few words about this world…"
@@ -303,66 +327,70 @@ export default function EntryEditor({
               </div>
             </div>
           )}
-          <details className="advanced-settings">
-            <summary>
-              Advanced launch settings <ChevronDown size={15} />
-            </summary>
-            <label className="field">
-              <span>
-                Arguments{" "}
-                <small>One argument per line, no extra shell quoting</small>
-              </span>
-              <textarea
-                aria-label="Launch arguments"
-                value={args}
-                onChange={(e) => setArgs(e.target.value)}
-                rows={3}
-                placeholder="--fullscreen"
-              />
-            </label>
-            <label className="field">
-              <span>
-                Working directory <small>Optional</small>
-              </span>
-              <input
-                value={draft.workingDir || ""}
-                onChange={(e) => patch({ workingDir: e.target.value })}
-                placeholder="Use the executable directory"
-              />
-            </label>
-            {draft.kind === "game" && (
+          {!isChromeApp && (
+            <details className="advanced-settings">
+              <summary>
+                Advanced launch settings <ChevronDown size={15} />
+              </summary>
               <label className="field">
                 <span>
-                  Session tracking executable <small>Optional override</small>
+                  Arguments{" "}
+                  <small>One argument per line, no extra shell quoting</small>
                 </span>
-                <div className="input-with-button">
-                  <input
-                    aria-label="Session tracking executable"
-                    placeholder="Detect automatically"
-                    value={draft.trackingTarget || ""}
-                    onChange={(e) => patch({ trackingTarget: e.target.value })}
-                  />
-                  <Button
-                    onClick={() =>
-                      void bridge
-                        .chooseTarget()
-                        .then((path) => {
-                          if (path) patch({ trackingTarget: path });
-                        })
-                        .catch((e) => notify(errorText(e)))
-                    }
-                  >
-                    Browse
-                  </Button>
-                </div>
+                <textarea
+                  aria-label="Launch arguments"
+                  value={args}
+                  onChange={(e) => setArgs(e.target.value)}
+                  rows={3}
+                  placeholder="--fullscreen"
+                />
               </label>
-            )}
-            <div className="info-note">
-              Steam and Epic games use their installation folders for tracking.
-              If a launcher cannot be matched, choose the actual game executable
-              below.
-            </div>
-          </details>
+              <label className="field">
+                <span>
+                  Working directory <small>Optional</small>
+                </span>
+                <input
+                  value={draft.workingDir || ""}
+                  onChange={(e) => patch({ workingDir: e.target.value })}
+                  placeholder="Use the executable directory"
+                />
+              </label>
+              {draft.kind === "game" && (
+                <label className="field">
+                  <span>
+                    Session tracking executable <small>Optional override</small>
+                  </span>
+                  <div className="input-with-button">
+                    <input
+                      aria-label="Session tracking executable"
+                      placeholder="Detect automatically"
+                      value={draft.trackingTarget || ""}
+                      onChange={(e) =>
+                        patch({ trackingTarget: e.target.value })
+                      }
+                    />
+                    <Button
+                      onClick={() =>
+                        void bridge
+                          .chooseTarget()
+                          .then((path) => {
+                            if (path) patch({ trackingTarget: path });
+                          })
+                          .catch((e) => notify(errorText(e)))
+                      }
+                    >
+                      Browse
+                    </Button>
+                  </div>
+                </label>
+              )}
+              <div className="info-note">
+                Steam and Epic games use their installation folders for
+                tracking. If a launcher cannot be matched, choose the actual
+                game executable below.
+              </div>
+            </details>
+          )}
         </div>
       </div>
       {error && (
@@ -383,7 +411,11 @@ export default function EntryEditor({
               {deleteConfirm ? "Confirm removal" : "Remove from library"}
             </Button>
             {deleteConfirm && (
-              <small>This does not uninstall the application.</small>
+              <small>
+                {isChromeApp
+                  ? "Removes the imported copy and its saves from this profile. Original files are untouched."
+                  : "This does not uninstall the application."}
+              </small>
             )}
           </div>
         ) : (

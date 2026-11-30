@@ -319,7 +319,7 @@ export default function BuiltinPlayer() {
         else {
           if (isChromeApp && webSession.current)
             checkpointWebSession(webSession.current);
-          location.href = isChromeApp ? publicPath("/") : "/";
+          location.href = isChromeApp ? publicPath("/") + "?app" : "/";
         }
       } catch (e) {
         closing.current = false;
@@ -494,7 +494,7 @@ export default function BuiltinPlayer() {
                 else {
                   if (isChromeApp && webSession.current)
                     checkpointWebSession(webSession.current);
-                  location.href = isChromeApp ? publicPath("/") : "/";
+                  location.href = isChromeApp ? publicPath("/") + "?app" : "/";
                 }
               }}
             >

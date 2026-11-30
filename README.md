@@ -8,6 +8,8 @@ Windows x64 · Version 0.6.0 · Installer 26.88 MiB · Unsigned build.
 
 [**Open and install Playframe for ChromeOS**](https://playframe-chrome.mdg-music-gr-7490.chatgpt.site)
 
+The product website is separate from the installed app. Choose **Install Playframe** on the website; the installed app opens directly to the same dashboard, library, game details and appearance/layout interface used on Windows. Existing ChromeOS libraries and saves are preserved.
+
 Installable Chrome app for Intel and ARM Chromebooks: web games, local ROMs, built-in emulation, local saves, touch and standard gamepads. Open it in Chrome and choose **Install app** from the address bar or Chrome menu. Windows installers do not run on ChromeOS. [Setup, supported systems, offline behavior and limits](docs/chromeos.md).
 
 Version 0.6.0 improves confirmed game sessions, automatic per-game HUD preferences, library browsing, ROM detection, backups, diagnostics and verified manual update downloads. See [the complete behavior and test limits](docs/refinements-0.6.md).

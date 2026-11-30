@@ -1,3 +1,11 @@
+import { isChromeApp, publicPath } from "./platform";
+import { ChromeRomImport } from "./ChromeDialogs";
+import ChromeStoragePanel from "./ChromeStoragePanel";
+import {
+  checkedWebUrl,
+  writeWebLibrary,
+  removeWebEntryFiles,
+} from "./webStorage";
 import EntryEditor from "./EntryEditor";
 import { Button, Toggle, Select, Range, Modal } from "./ui";
 import Maintenance from "./Maintenance";
@@ -118,6 +126,7 @@ export default function App() {
   const [selected, setSelected] = useState<Entry | null>(null);
   const [editor, setEditor] = useState<Editor>(null);
   const [romImport, setRomImport] = useState(false);
+  const [chromeDock, setChromeDock] = useState(false);
   const [controllerOpen, setControllerOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -410,6 +419,11 @@ export default function App() {
   }, [notify]);
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
+      if (isChromeApp && e.ctrlKey && e.shiftKey && e.code === "Space") {
+        e.preventDefault();
+        setChromeDock((value) => !value);
+        return;
+      }
       if (e.key === "F11" || (e.altKey && e.key === "Enter")) {
         e.preventDefault();
         void run(async () => {
@@ -513,6 +527,10 @@ export default function App() {
       },
     });
   const discover = async () => {
+    if (isChromeApp) {
+      addEntry("game");
+      return;
+    }
     setBusy(true);
     await run(async () => {
       const result = await bridge.scanLibrary();
@@ -532,6 +550,28 @@ export default function App() {
   const launch = async (entry: Entry) => {
     if (entry.demo) {
       notify("This is demo artwork. Add an installed game to start playing.");
+      return;
+    }
+    if (isChromeApp) {
+      if (entry.webRomId) {
+        await run(async () => {
+          await bridge.saveState(stateRef.current);
+          location.href =
+            publicPath("/") + "?player=" + encodeURIComponent(entry.id);
+        });
+        return;
+      }
+      try {
+        window.open(
+          checkedWebUrl(entry.target),
+          "_blank",
+          "noopener,noreferrer",
+        );
+        updateEntry({ ...entry, lastOpened: Date.now() });
+        notify("Opened in Chrome. External game playtime is not tracked.");
+      } catch (e) {
+        notify(errorText(e));
+      }
       return;
     }
     setLaunching(entry.id);
@@ -696,7 +736,17 @@ export default function App() {
         <span className="brand-symbol">◈</span>
         <h2>Your library needs attention.</h2>
         <p>{loadError}</p>
-        <Maintenance onRestored={() => window.location.reload()} />
+        {isChromeApp ? (
+          <ChromeStoragePanel
+            state={state}
+            onRestore={async (next) => {
+              await bridge.saveState(next);
+              location.reload();
+            }}
+          />
+        ) : (
+          <Maintenance onRestored={() => window.location.reload()} />
+        )}
         <p>Your saved data has been preserved. Nothing has been replaced.</p>
         <Button onClick={() => window.location.reload()}>
           Try loading again
@@ -766,7 +816,11 @@ export default function App() {
             <Button
               className="icon-button"
               label="Quick access (Ctrl+Shift+Space)"
-              onClick={() => void run(() => bridge.openQuickAccess())}
+              onClick={() =>
+                isChromeApp
+                  ? setChromeDock(true)
+                  : void run(() => bridge.openQuickAccess())
+              }
             >
               <Gamepad2 size={21} />
             </Button>
@@ -825,7 +879,7 @@ export default function App() {
             </Button>
           </div>
         )}
-        {!isDesktop && (
+        {!isDesktop && !isChromeApp && (
           <div className="preview-strip">
             <Monitor size={13} /> Browser preview · Launch the desktop
             application to discover and play local games.
@@ -841,7 +895,7 @@ export default function App() {
           </div>
         )}
         <main className={`main-content ${selected ? "detail-main" : ""}`}>
-          <SessionStatus />
+          {!isChromeApp && <SessionStatus />}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={selected ? `detail-${selected.id}` : page}
@@ -958,12 +1012,14 @@ export default function App() {
                         {selected.kind === "game" ? "GAME" : "APPLICATION"}
                       </span>
                       <ControllerBadge entry={selected} />
-                      {selected.kind === "game" && !selected.demo && (
-                        <Button onClick={() => setControllerOpen(true)}>
-                          <Gamepad2 size={18} />
-                          Controller Settings
-                        </Button>
-                      )}
+                      {selected.kind === "game" &&
+                        !selected.demo &&
+                        !isChromeApp && (
+                          <Button onClick={() => setControllerOpen(true)}>
+                            <Gamepad2 size={18} />
+                            Controller Settings
+                          </Button>
+                        )}
                       <h2>Details</h2>
                       <p>
                         {selected.description ||
@@ -998,8 +1054,12 @@ export default function App() {
                       <div>
                         <span className="stat-dot" />
                         <span>
-                          LAST PLAYED
-                          <strong>{date(selected.lastPlayed)}</strong>
+                          {isChromeApp && !selected.webRomId
+                            ? "LAST OPENED"
+                            : "LAST PLAYED"}
+                          <strong>
+                            {date(selected.lastPlayed || selected.lastOpened)}
+                          </strong>
                         </span>
                       </div>
                       <div>
@@ -1013,6 +1073,7 @@ export default function App() {
                 </>
               ) : page === "Home" && theme.layout === "big-picture" ? (
                 <ConsoleHome
+                  platform={isChromeApp ? "CHROME" : "WINDOWS"}
                   games={recent}
                   allGames={games}
                   apps={apps}
@@ -1326,7 +1387,7 @@ export default function App() {
                         )}
                       {page === "Library" && (
                         <Button onClick={() => setRomImport(true)}>
-                          Add emulator / ROMs
+                          {isChromeApp ? "Import ROMs" : "Add emulator / ROMs"}
                         </Button>
                       )}
                       {page === "Library" && (
@@ -1532,18 +1593,39 @@ export default function App() {
                         "Startup",
                         "Recovery & updates",
                         "About",
-                      ].map((tab) => (
-                        <button
-                          key={tab}
-                          className={tab === settingsTab ? "active" : ""}
-                          onClick={() => setSettingsTab(tab)}
-                        >
-                          {tab}
-                          <ChevronRight size={16} />
-                        </button>
-                      ))}
+                      ]
+                        .filter(
+                          (tab) =>
+                            !isChromeApp ||
+                            ![
+                              "General",
+                              "Performance",
+                              "Startup",
+                              "Recovery & updates",
+                            ].includes(tab),
+                        )
+                        .concat(isChromeApp ? ["Storage & install"] : [])
+                        .map((tab) => (
+                          <button
+                            key={tab}
+                            className={tab === settingsTab ? "active" : ""}
+                            onClick={() => setSettingsTab(tab)}
+                          >
+                            {tab}
+                            <ChevronRight size={16} />
+                          </button>
+                        ))}
                     </aside>
                     <div className="settings-panel">
+                      {isChromeApp && settingsTab === "Storage & install" && (
+                        <ChromeStoragePanel
+                          state={state}
+                          onRestore={(next) => {
+                            setState(next);
+                            return bridge.saveState(next);
+                          }}
+                        />
+                      )}
                       {settingsTab === "Recovery & updates" && (
                         <Maintenance
                           onRestored={() => window.location.reload()}
@@ -2101,7 +2183,9 @@ export default function App() {
                               disabled={busy}
                             >
                               <FolderOpen size={17} />
-                              Discover installed games
+                              {isChromeApp
+                                ? "Add web game"
+                                : "Discover installed games"}
                             </Button>
                             <Button onClick={() => addEntry("game")}>
                               <Plus size={17} />
@@ -2113,9 +2197,9 @@ export default function App() {
                             </Button>
                           </div>
                           <div className="info-note">
-                            Discovery checks Steam manifests, Epic manifests,
-                            GOG installations where available, and Windows
-                            shortcuts. Review the results before importing.
+                            {isChromeApp
+                              ? "Import local ROMs from Library, or add web games and websites. Files and saves stay on this device. Chrome cannot scan installed Windows or Android applications."
+                              : "Discovery checks Steam manifests, Epic manifests, GOG installations where available, and Windows shortcuts. Review the results before importing."}
                           </div>
                           <CollectionsEditor
                             names={state.collections}
@@ -2332,7 +2416,11 @@ export default function App() {
                         <>
                           <PanelHeading
                             title={state.settings.appName}
-                            text="Windows game and application launcher."
+                            text={
+                              isChromeApp
+                                ? "Your game library, built for ChromeOS."
+                                : "Windows game and application launcher."
+                            }
                           />
                           <div className="about-mark">◈</div>
                           <div className="about-details">
@@ -2344,7 +2432,9 @@ export default function App() {
                               <strong>
                                 {isDesktop
                                   ? "Tauri 2 · Windows desktop"
-                                  : "Browser development preview"}
+                                  : isChromeApp
+                                    ? "ChromeOS · Installed web app"
+                                    : "Browser development preview"}
                               </strong>
                             </span>
                             <span>
@@ -2463,7 +2553,28 @@ export default function App() {
             </motion.div>
           )}
         </AnimatePresence>
-        {romImport && (
+        {romImport && isChromeApp && (
+          <ChromeRomImport
+            onClose={() => setRomImport(false)}
+            onImport={(entries) => {
+              try {
+                const next = {
+                  ...stateRef.current,
+                  entries: [...stateRef.current.entries, ...entries],
+                };
+                writeWebLibrary(next);
+                setState(next);
+                setRomImport(false);
+                notify("ROMs added to your library.");
+                return true;
+              } catch (e) {
+                notify(errorText(e));
+                return false;
+              }
+            }}
+          />
+        )}
+        {romImport && !isChromeApp && (
           <Modal
             title="Add ROMs & emulators"
             className="rom-dialog"
@@ -2527,6 +2638,13 @@ export default function App() {
               );
             }}
             onDelete={(id) => {
+              if (isChromeApp) {
+                const entry = stateRef.current.entries.find((e) => e.id === id);
+                if (entry)
+                  void removeWebEntryFiles(entry).catch((e) =>
+                    notify(errorText(e)),
+                  );
+              }
               setState((s) => ({
                 ...s,
                 entries: s.entries.filter((e) => e.id !== id),
@@ -2645,6 +2763,48 @@ export default function App() {
             </div>
           </Modal>
         )}
+        {chromeDock && (
+          <Modal
+            title="Quick access"
+            className="chrome-quick-dock"
+            onClose={() => setChromeDock(false)}
+          >
+            <div className="power-options">
+              {[
+                "Library",
+                "Import ROMs",
+                "Appearance",
+                "Storage & install",
+              ].map((item) => (
+                <Button
+                  key={item}
+                  onClick={() => {
+                    setChromeDock(false);
+                    if (item === "Import ROMs") setRomImport(true);
+                    else if (item === "Library") openPage("Library");
+                    else {
+                      setSettingsTab(item);
+                      openPage("Settings");
+                    }
+                  }}
+                >
+                  {item}
+                </Button>
+              ))}
+              <Button
+                onClick={() =>
+                  void run(() =>
+                    bridge.windowAction(
+                      document.fullscreenElement ? "windowed" : "fullscreen",
+                    ),
+                  )
+                }
+              >
+                Toggle fullscreen
+              </Button>
+            </div>
+          </Modal>
+        )}
         {exitOpen && (
           <Modal
             title="Power and window controls"
@@ -2677,16 +2837,21 @@ export default function App() {
                 onClick={() =>
                   void run(async () => {
                     await bridge.saveState(stateRef.current);
-                    await bridge.windowAction("background");
+                    if (isChromeApp) {
+                      setPage("Settings");
+                      setSettingsTab("Storage & install");
+                    } else await bridge.windowAction("background");
                     setExitOpen(false);
                   })
                 }
               >
                 <Minimize2 size={21} />
                 <span>
-                  Close dashboard
+                  {isChromeApp ? "Installation & storage" : "Close dashboard"}
                   <small>
-                    Quick access stays active. Fully quit from the tray menu.
+                    {isChromeApp
+                      ? "Manage this device and your local library."
+                      : "Quick access stays active. Fully quit from the tray menu."}
                   </small>
                 </span>
                 <ChevronRight size={18} />

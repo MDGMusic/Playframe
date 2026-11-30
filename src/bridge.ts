@@ -8,6 +8,8 @@ import type {
   MonitorInfo,
 } from "./types";
 import { defaultState, validateTheme } from "./defaults";
+import { isChromeApp } from "./platform";
+import { readWebLibrary, writeWebLibrary } from "./webStorage";
 
 export const isDesktop =
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -114,6 +116,7 @@ export const bridge = {
     return invoke("overlay_action", { action: "toggle" });
   },
   async loadState(): Promise<AppState | null> {
+    if (isChromeApp) return readWebLibrary();
     if (isDesktop) return checkedState(await invoke("load_state"));
     const raw = localStorage.getItem(storageKey);
     if (!raw) return null;
@@ -148,6 +151,7 @@ export const bridge = {
       .catch(() => {})
       .then(async () => {
         if (isDesktop) await invoke("save_state", { state: snapshot });
+        else if (isChromeApp) writeWebLibrary(snapshot);
         else localStorage.setItem(storageKey, JSON.stringify(snapshot));
       });
     saveQueue = next;
@@ -162,6 +166,27 @@ export const bridge = {
     return invoke("choose_target");
   },
   async chooseArtwork(): Promise<string | null> {
+    if (isChromeApp)
+      return new Promise((resolve, reject) => {
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "image/png,image/jpeg,image/webp";
+        input.oncancel = () => resolve(null);
+        input.onchange = async () => {
+          try {
+            const file = input.files?.[0];
+            if (!file) {
+              resolve(null);
+              return;
+            }
+            const { imageData } = await import("./ChromeDialogs");
+            resolve(await imageData(file));
+          } catch (e) {
+            reject(e);
+          }
+        };
+        input.click();
+      });
     if (!isDesktop) return desktopOnly();
     return invoke("choose_artwork");
   },

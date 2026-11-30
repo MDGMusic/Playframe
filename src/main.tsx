@@ -16,9 +16,12 @@ window.addEventListener("unhandledrejection", (event) =>
   report(String(event.reason?.stack || event.reason)),
 );
 import { createRoot } from "react-dom/client";
-const App = React.lazy(() =>
-  isChromeApp ? import("./ChromeApp") : import("./App"),
-);
+const App = React.lazy(() => import("./App"));
+const InstallSite = React.lazy(() => import("./InstallSite"));
+const chromeDashboard =
+  new URLSearchParams(location.search).has("app") ||
+  window.matchMedia("(display-mode: standalone)").matches ||
+  (navigator as Navigator & { standalone?: boolean }).standalone;
 const QuickOverlay = React.lazy(() => import("./QuickOverlay"));
 const BuiltinPlayer = React.lazy(() => import("./BuiltinPlayer"));
 const PerformanceHUD = React.lazy(() => import("./PerformanceHUD"));
@@ -106,6 +109,8 @@ createRoot(document.getElementById("root")!).render(
         <BuiltinPlayer />
       ) : new URLSearchParams(location.search).has("overlay") ? (
         <QuickOverlay />
+      ) : isChromeApp && !chromeDashboard ? (
+        <InstallSite />
       ) : (
         <App />
       )}

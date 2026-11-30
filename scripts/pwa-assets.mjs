@@ -9,7 +9,7 @@ export async function writePwaAssets(directory, base = "/") {
       const full = path.join(folder, entry.name);
       if (entry.isDirectory()) await walk(full);
       else if (
-        /\.(html|css|js|json|png|jpe?g|svg|ttf|woff2?|txt)$/i.test(entry.name)
+        /\.(html|css|js|json|png|webp|jpe?g|svg|ttf|woff2?|txt)$/i.test(entry.name)
       )
         files.push(path.relative(directory, full).replaceAll("\\", "/"));
     }
@@ -29,7 +29,7 @@ export async function writePwaAssets(directory, base = "/") {
     short_name: "Playframe",
     description:
       "Your web games and local ROM library, with offline emulation and saves.",
-    start_url: base,
+    start_url: base + "?app",
     scope: base,
     display: "standalone",
     background_color: "#0a1020",

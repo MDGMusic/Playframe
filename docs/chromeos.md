@@ -1,5 +1,7 @@
 # Playframe for ChromeOS
 
+The public address opens a separate product and installation website. The installed app starts at `/?app` and renders the same `App.tsx` dashboard, library, game details, appearance and layout settings as Windows. Existing installations that start at `/` also open the dashboard automatically in standalone mode. The manifest identity, browser storage keys and IndexedDB database remain unchanged, preserving existing libraries, artwork, ROMs and saves. Windows-only settings are omitted on ChromeOS; Ctrl+Shift+Space opens quick access while the dashboard has focus.
+
 Open https://playframe-chrome.mdg-music-gr-7490.chatgpt.site in current Chrome. Use the address-bar Install app button, or Chrome menu → Cast, save, and share → Install page as app. Playframe then opens in its own window from the Chromebook launcher. No Linux environment, Windows compatibility layer or separate emulator installation is required. Managed school/work devices may restrict app installation or storage.
 
 The Windows x64 installer remains available from the [Windows release](https://github.com/MDGMusic/Playframe/releases/tag/v0.6.0). Send Windows friends that installer and Chromebook friends the Chrome app link. Everyone starts with their own empty library; your installed games and private data are not shared.
